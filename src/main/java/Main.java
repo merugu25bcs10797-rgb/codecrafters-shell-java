@@ -36,13 +36,16 @@ public class Main {
             else if (input.startsWith("echo ")) {
                 System.out.println(input.substring(5));
             }
-
+           else if (input.equals("pwd")) {
+                  System.out.println(System.getProperty("user.dir"));
+        }
             else if (input.startsWith("type ")) {
                 String command = input.substring(5);
 
-                if (command.equals("echo")
-                        || command.equals("exit")
-                        || command.equals("type")) {
+               if (command.equals("echo")
+        || command.equals("exit")
+        || command.equals("type")
+        || command.equals("pwd")) {
 
                     System.out.println(command + " is a shell builtin");
                 } else {
@@ -69,8 +72,7 @@ public class Main {
 
                 List<String> cmd = new ArrayList<>();
 
-                // Important: use the command name, not full path,
-                // so argv[0] is "custom_exe_1234" not "/tmp/.../custom_exe_1234"
+                
                 for (String part : parts) {
                     cmd.add(part);
                 }
