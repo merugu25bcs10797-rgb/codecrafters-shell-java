@@ -21,6 +21,33 @@ public class Main {
 
         return null;
     }
+    private static List<String> parseCommand(String input) {
+    List<String> result = new ArrayList<>();
+
+    StringBuilder current = new StringBuilder();
+    boolean inSingleQuotes = false;
+
+    for (int i = 0; i < input.length(); i++) {
+        char ch = input.charAt(i);
+
+        if (ch == '\'') {
+            inSingleQuotes = !inSingleQuotes;
+        } else if (Character.isWhitespace(ch) && !inSingleQuotes) {
+            if (current.length() > 0) {
+                result.add(current.toString());
+                current.setLength(0);
+            }
+        } else {
+            current.append(ch);
+        }
+    }
+
+    if (current.length() > 0) {
+        result.add(current.toString());
+    }
+
+    return result;
+}
 
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
@@ -35,9 +62,20 @@ public class Main {
                 break;
             }
 
-            else if (input.startsWith("echo ")) {
-                System.out.println(input.substring(5));
-            }
+           else if (input.startsWith("echo ")) {
+    List<String> parts = parseCommand(input);
+
+    StringBuilder sb = new StringBuilder();
+
+    for (int i = 1; i < parts.size(); i++) {
+        if (i > 1) {
+            sb.append(" ");
+        }
+        sb.append(parts.get(i));
+    }
+
+    System.out.println(sb);
+}
 
             else if (input.equals("pwd")) {
                 System.out.println(currentDirectory);
@@ -85,9 +123,8 @@ public class Main {
             }
 
             else {
-                String[] parts = input.split(" ");
-                String command = parts[0];
-
+                List<String> parts = parseCommand(input);
+String command = parts.get(0);
                 String executable = findExecutable(command);
 
                 if (executable == null) {
@@ -95,11 +132,7 @@ public class Main {
                     continue;
                 }
 
-                List<String> cmd = new ArrayList<>();
-
-                for (String part : parts) {
-                    cmd.add(part);
-                }
+               List<String> cmd = new ArrayList<>(parts);
 
                 Process process = new ProcessBuilder(cmd)
                         .directory(new File(currentDirectory))
