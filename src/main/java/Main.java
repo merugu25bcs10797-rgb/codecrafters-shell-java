@@ -89,10 +89,18 @@ public class Main {
             if (input.equals("exit")) {
                 break;
             }
-
+    
            else if (input.startsWith("echo ")) {
     List<String> parts = parseCommand(input);
+       String outputFile = null;
 
+for (int i = 0; i < parts.size(); i++) {
+    if (parts.get(i).equals(">") || parts.get(i).equals("1>")) {
+        outputFile = parts.get(i + 1);
+        parts = new ArrayList<>(parts.subList(0, i));
+        break;
+    }
+}
     StringBuilder sb = new StringBuilder();
 
     for (int i = 1; i < parts.size(); i++) {
@@ -102,7 +110,15 @@ public class Main {
         sb.append(parts.get(i));
     }
 
-    System.out.println(sb);
+    String output = sb.toString();
+
+if (outputFile != null) {
+    try (PrintWriter writer = new PrintWriter(outputFile)) {
+        writer.println(output);
+    }
+} else {
+    System.out.println(output);
+}
 }
 
             else if (input.equals("pwd")) {
@@ -152,7 +168,16 @@ public class Main {
 
             else {
                 List<String> parts = parseCommand(input);
-String command = parts.get(0);
+                 String outputFile = null;
+
+for (int i = 0; i < parts.size(); i++) {
+    if (parts.get(i).equals(">") || parts.get(i).equals("1>")) {
+        outputFile = parts.get(i + 1);
+        parts = new ArrayList<>(parts.subList(0, i));
+        break;
+    }
+}
+          String command = parts.get(0);
                 String executable = findExecutable(command);
 
                 if (executable == null) {
@@ -162,21 +187,35 @@ String command = parts.get(0);
 
                List<String> cmd = new ArrayList<>(parts);
 
-                Process process = new ProcessBuilder(cmd)
-                        .directory(new File(currentDirectory))
-                        .redirectErrorStream(true)
-                        .start();
+               ProcessBuilder pb = new ProcessBuilder(cmd);
+pb.directory(new File(currentDirectory));
 
-                BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(process.getInputStream()));
+if (outputFile != null) {
+    pb.redirectOutput(new File(outputFile));
+}
 
-                String line;
+Process process = pb.start();
+BufferedReader stdout =
+    new BufferedReader(
+        new InputStreamReader(process.getInputStream()));
 
-                while ((line = reader.readLine()) != null) {
-                    System.out.println(line);
-                }
+String line;
 
-                process.waitFor();
+if (outputFile == null) {
+    while ((line = stdout.readLine()) != null) {
+        System.out.println(line);
+    }
+}
+
+BufferedReader stderr =
+    new BufferedReader(
+        new InputStreamReader(process.getErrorStream()));
+
+while ((line = stderr.readLine()) != null) {
+    System.out.println(line);
+}
+
+process.waitFor();
             }
         }
 
