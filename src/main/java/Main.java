@@ -44,16 +44,22 @@ public class Main {
             }
 
             else if (input.startsWith("cd ")) {
-                String path = input.substring(3);
+    String path = input.substring(3);
 
-                File dir = new File(path);
+    File dir;
 
-                if (dir.exists() && dir.isDirectory()) {
-                    currentDirectory = dir.getAbsolutePath();
-                } else {
-                    System.out.println("cd: " + path + ": No such file or directory");
-                }
-            }
+    if (new File(path).isAbsolute()) {
+        dir = new File(path);
+    } else {
+        dir = new File(currentDirectory, path);
+    }
+
+    if (dir.exists() && dir.isDirectory()) {
+        currentDirectory = dir.getCanonicalPath();
+    } else {
+        System.out.println("cd: " + path + ": No such file or directory");
+    }
+}
 
             else if (input.startsWith("type ")) {
                 String command = input.substring(5);
