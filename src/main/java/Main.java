@@ -37,6 +37,20 @@ public class Main {
                 i++;
             }
         }
+        else if (inDoubleQuotes && ch == '\\') {
+            if (i + 1 < input.length()) {
+                char next = input.charAt(i + 1);
+
+                if (next == '"' || next == '\\') {
+                    current.append(next);
+                    i++;
+                } else {
+                    current.append('\\');
+                }
+            } else {
+                current.append('\\');
+            }
+        }
         else if (ch == '\'' && !inDoubleQuotes) {
             inSingleQuotes = !inSingleQuotes;
         }
