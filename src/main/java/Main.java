@@ -25,6 +25,8 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
 
+        String currentDirectory = System.getProperty("user.dir");
+
         while (true) {
             System.out.print("$ ");
             String input = scanner.nextLine();
@@ -36,16 +38,31 @@ public class Main {
             else if (input.startsWith("echo ")) {
                 System.out.println(input.substring(5));
             }
-           else if (input.equals("pwd")) {
-                  System.out.println(System.getProperty("user.dir"));
-        }
+
+            else if (input.equals("pwd")) {
+                System.out.println(currentDirectory);
+            }
+
+            else if (input.startsWith("cd ")) {
+                String path = input.substring(3);
+
+                File dir = new File(path);
+
+                if (dir.exists() && dir.isDirectory()) {
+                    currentDirectory = dir.getAbsolutePath();
+                } else {
+                    System.out.println("cd: " + path + ": No such file or directory");
+                }
+            }
+
             else if (input.startsWith("type ")) {
                 String command = input.substring(5);
 
-               if (command.equals("echo")
-        || command.equals("exit")
-        || command.equals("type")
-        || command.equals("pwd")) {
+                if (command.equals("echo")
+                        || command.equals("exit")
+                        || command.equals("type")
+                        || command.equals("pwd")
+                        || command.equals("cd")) {
 
                     System.out.println(command + " is a shell builtin");
                 } else {
@@ -72,12 +89,12 @@ public class Main {
 
                 List<String> cmd = new ArrayList<>();
 
-                
                 for (String part : parts) {
                     cmd.add(part);
                 }
 
                 Process process = new ProcessBuilder(cmd)
+                        .directory(new File(currentDirectory))
                         .redirectErrorStream(true)
                         .start();
 
@@ -85,6 +102,7 @@ public class Main {
                         new InputStreamReader(process.getInputStream()));
 
                 String line;
+
                 while ((line = reader.readLine()) != null) {
                     System.out.println(line);
                 }
