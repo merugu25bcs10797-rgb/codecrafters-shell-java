@@ -7,9 +7,9 @@ public class Main {
 
     static class Job {
         int number;
-        long pid;
+                long pid;
         String command;
-        Process process;
+                  Process process;
         boolean done;
 
         Job(int number, long pid, String command, Process process) {
@@ -24,9 +24,9 @@ public class Main {
     static List<Job> jobTable = new ArrayList<>();
 
     static int getNextJobNumber() {
-        if (jobTable.isEmpty()) return 1;
-        int max = 0;
-        for (Job j : jobTable) {
+                         if (jobTable.isEmpty()) return 1;
+         int max = 0;
+            for (Job j : jobTable) {
             if (j.number > max) max = j.number;
         }
         return max + 1;
@@ -63,7 +63,7 @@ public class Main {
                 toRemove.add(job);
             }
         }
-        for (Job job : toRemove) {
+            for (Job job : toRemove) {
             System.out.println(formatJobLine(job, "Done", false));
             jobTable.remove(job);
         }
@@ -87,7 +87,7 @@ public class Main {
                 System.out.println(formatJobLine(job, "Running", true));
             }
         }
-        jobTable.removeIf(j -> j.done);
+              jobTable.removeIf(j -> j.done);
     }
 
     public static void main(String[] args) {
@@ -167,7 +167,7 @@ public class Main {
                         if (file.exists() && file.isDirectory()) {
                             System.setProperty("user.dir", file.getCanonicalPath());
                         } else {
-                            System.out.println("cd: " + dir + ": No such file or directory");
+                                    System.out.println("cd: " + dir + ": No such file or directory");
                         }
                     } catch (Exception e) {
                         System.out.println("cd: " + e.getMessage());
@@ -211,18 +211,18 @@ public class Main {
                     if (stderrIdx == -1) { stderrIdx = findRedirect(parts, "2>>"); appendStderr = true; }
 
                     int firstRedirect = parts.length;
-                    if (stdoutIdx != -1) firstRedirect = Math.min(firstRedirect, stdoutIdx);
-                    if (stderrIdx != -1) firstRedirect = Math.min(firstRedirect, stderrIdx);
+                               if (stdoutIdx != -1) firstRedirect = Math.min(firstRedirect, stdoutIdx);
+                             if (stderrIdx != -1) firstRedirect = Math.min(firstRedirect, stderrIdx);
                     int appendIdx = findRedirect(parts, ">>");
-                    if (appendIdx == -1) appendIdx = findRedirect(parts, "1>>");
+                               if (appendIdx == -1) appendIdx = findRedirect(parts, "1>>");
                     if (appendIdx != -1) firstRedirect = Math.min(firstRedirect, appendIdx);
 
                     try {
-                        List<String> cmd = new ArrayList<>();
+                                List<String> cmd = new ArrayList<>();
                         for (int i = 0; i < firstRedirect; i++) cmd.add(parts[i]);
-                        ProcessBuilder pb = new ProcessBuilder(cmd);
-                        pb.inheritIO();
-
+                                ProcessBuilder pb = new ProcessBuilder(cmd);
+                                 pb.inheritIO();
+  
                         if (stdoutIdx != -1) {
                             File outFile = new File(parts[stdoutIdx + 1]);
                             if (outFile.getParentFile() != null) outFile.getParentFile().mkdirs();
@@ -275,15 +275,15 @@ public class Main {
             if (!hasBuiltin) {
                 List<ProcessBuilder> builders = new ArrayList<>();
                 for (int i = 0; i < commands.size(); i++) {
-                    ProcessBuilder pb = new ProcessBuilder(commands.get(i));
+                               ProcessBuilder pb = new ProcessBuilder(commands.get(i));
                     pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-                    if (i == 0) pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
+                               if (i == 0) pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
                     if (i == commands.size() - 1) pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                     builders.add(pb);
                 }
-                List<Process> processes = ProcessBuilder.startPipeline(builders);
+                          List<Process> processes = ProcessBuilder.startPipeline(builders);
                 Process last = processes.get(processes.size() - 1);
-                last.waitFor();
+                        last.waitFor();
                 for (Process p : processes) p.destroyForcibly();
                 return;
             }
